@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi SAS Informatika Kelas X</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #6366f1;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --radius: 12px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0;
+    background-image: linear-gradient(rgba(59,130,246,.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(59,130,246,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+  }
+
+  #app { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:24px 16px 80px; }
+
+  /* ── HEADER ── */
+  .header { text-align:center; padding:40px 0 32px; }
+  .badge { display:inline-flex; align-items:center; gap:8px; background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.3); color:#93c5fd; padding:6px 16px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-bottom:16px; }
+  .header h1 { font-size:clamp(24px,5vw,40px); font-weight:800; line-height:1.1; background:linear-gradient(135deg,#e2e8f0,#93c5fd,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:8px; }
+  .header p { color:var(--muted); font-size:15px; }
+
+  /* ── KELAS SELECTOR ── */
+  .section-title { font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+  .kelas-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:24px; }
+  @media(max-width:480px){ .kelas-grid{ grid-template-columns:repeat(5,1fr); gap:6px; } }
+  .kelas-btn { background:var(--surface); border:1px solid var(--border); color:var(--muted); padding:10px 6px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:.2s; font-family:inherit; }
+  .kelas-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .kelas-btn.active { background:rgba(59,130,246,.15); border-color:var(--accent); color:#93c5fd; }
+
+  /* ── START CARD ── */
+  .start-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:28px; margin-bottom:24px; }
+  .info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px; }
+  .info-item { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:14px; text-align:center; }
+  .info-item .num { font-size:26px; font-weight:800; color:var(--accent); font-family:'JetBrains Mono',monospace; }
+  .info-item .lbl { font-size:11px; color:var(--muted); margin-top:2px; font-weight:500; }
+  .start-btn { width:100%; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; padding:16px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; letter-spacing:.02em; transition:.2s; }
+  .start-btn:hover { opacity:.9; transform:translateY(-1px); }
+  .start-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+  /* ── EXAM AREA ── */
+  .progress-bar-wrap { background:var(--surface2); border-radius:999px; height:6px; margin-bottom:20px; overflow:hidden; }
+  .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:999px; transition:.4s ease; }
+
+  .exam-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; font-size:13px; }
+  .q-counter { font-weight:700; color:var(--text); }
+  .timer { font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:600; color:var(--yellow); background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.25); padding:4px 12px; border-radius:6px; }
+  .timer.danger { color:var(--red); background:rgba(239,68,68,.1); border-color:rgba(239,68,68,.25); animation:pulse 1s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1}50%{opacity:.6} }
+
+  .section-badge { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:3px 10px; border-radius:4px; margin-bottom:12px; }
+  .section-badge.pg { background:rgba(59,130,246,.2); color:#93c5fd; }
+  .section-badge.essay { background:rgba(99,102,241,.2); color:#a5b4fc; }
+
+  .question-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:16px; }
+  .q-text { font-size:15px; line-height:1.7; margin-bottom:20px; font-weight:500; }
+  .q-num { font-size:12px; font-weight:700; color:var(--accent); margin-bottom:8px; font-family:'JetBrains Mono',monospace; }
+
+  /* PG OPTIONS */
+  .options { display:flex; flex-direction:column; gap:8px; }
+  .option { display:flex; align-items:center; gap:12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 16px; cursor:pointer; transition:.2s; }
+  .option:hover { border-color:var(--accent); }
+  .option.selected { border-color:var(--accent); background:rgba(59,130,246,.1); }
+  .option.correct { border-color:var(--green); background:rgba(16,185,129,.1); }
+  .option.wrong { border-color:var(--red); background:rgba(239,68,68,.1); }
+  .opt-label { width:28px; height:28px; border-radius:50%; border:2px solid var(--muted); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; transition:.2s; }
+  .option.selected .opt-label { border-color:var(--accent); color:var(--accent); background:rgba(59,130,246,.15); }
+  .option.correct .opt-label { border-color:var(--green); color:var(--green); background:rgba(16,185,129,.2); }
+  .option.wrong .opt-label { border-color:var(--red); color:var(--red); background:rgba(239,68,68,.2); }
+  .opt-text { font-size:14px; line-height:1.5; }
+
+  /* ESSAY */
+  .essay-area { width:100%; min-height:120px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:14px; color:var(--text); font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; line-height:1.6; resize:vertical; outline:none; transition:.2s; }
+  .essay-area:focus { border-color:var(--accent); }
+
+  /* EXPLANATION BOX */
+  .explanation { margin-top:16px; background:rgba(16,185,129,.06); border:1px solid rgba(16,185,129,.25); border-radius:8px; padding:14px 16px; font-size:13px; line-height:1.7; color:#a7f3d0; display:none; }
+  .explanation.show { display:block; }
+  .explanation strong { color:var(--green); }
+
+  /* LOADING */
+  .loading-overlay { position:fixed; inset:0; background:rgba(10,14,26,.85); z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; backdrop-filter:blur(4px); }
+  .spinner { width:48px; height:48px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin{ to{transform:rotate(360deg)} }
+  .loading-text { font-size:15px; color:var(--muted); font-weight:500; }
+
+  /* NAV BUTTONS */
+  .nav-row { display:flex; gap:10px; margin-top:12px; }
+  .btn { padding:12px 24px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; transition:.2s; border:none; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover { background:#2563eb; }
+  .btn-secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+  .btn-secondary:hover { border-color:var(--accent); }
+  .btn-danger { background:var(--red); color:#fff; }
+  .btn-danger:hover { background:#dc2626; }
+  .btn-submit { background:linear-gradient(135deg,var(--green),#059669); color:#fff; flex:1; }
+  .btn-submit:hover { opacity:.9; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+
+  /* RESULT */
+  .result-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:32px; text-align:center; }
+  .score-ring { width:120px; height:120px; border-radius:50%; margin:0 auto 20px; display:flex; align-items:center; justify-content:center; flex-direction:column; font-size:36px; font-weight:800; font-family:'JetBrains Mono',monospace; position:relative; }
+  .score-ring::before { content:''; position:absolute; inset:-4px; border-radius:50%; background:conic-gradient(var(--accent) var(--pct), var(--border) 0); z-index:-1; }
+  .score-ring::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--surface); z-index:-1; }
+  .result-card h2 { font-size:22px; font-weight:800; margin-bottom:8px; }
+  .result-card p { color:var(--muted); font-size:14px; margin-bottom:24px; }
+  .stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px; }
+  .stat { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .stat .v { font-size:22px; font-weight:800; font-family:'JetBrains Mono',monospace; }
+  .stat .l { font-size:11px; color:var(--muted); margin-top:2px; }
+  .stat.green .v { color:var(--green); }
+  .stat.red .v { color:var(--red); }
+  .stat.blue .v { color:var(--accent); }
+
+  /* REVIEW LIST */
+  .review-list { margin-top:24px; text-align:left; }
+  .review-item { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:8px; }
+  .review-item.correct-item { border-color:rgba(16,185,129,.3); }
+  .review-item.wrong-item { border-color:rgba(239,68,68,.3); }
+  .review-q { font-size:13px; font-weight:600; margin-bottom:6px; }
+  .review-ans { font-size:12px; color:var(--muted); }
+  .review-correct { color:var(--green); font-size:12px; }
+  .review-wrong { color:var(--red); font-size:12px; }
+  .review-explanation { font-size:12px; color:#a7f3d0; background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.2); border-radius:6px; padding:8px 10px; margin-top:8px; line-height:1.6; }
+
+  /* TAG */
+  .topic-tag { display:inline-block; font-size:10px; font-weight:700; background:rgba(99,102,241,.2); color:#a5b4fc; padding:2px 8px; border-radius:4px; margin-bottom:6px; }
+
+  /* HIDDEN */
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">Menyiapkan soal dengan AI...</div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">🎓 Simulasi Ujian</div>
+    <h1>SAS Informatika<br>Kelas X</h1>
+    <p>Sumatif Akhir Semester · Tahun Ajaran 2025/2026</p>
+  </div>
+
+  <!-- KELAS SELECTOR -->
+  <div id="selectorSection">
+    <div class="section-title">Pilih Kelas</div>
+    <div class="kelas-grid" id="kelasGrid">
+      <button class="kelas-btn active" data-kelas="XE-1" onclick="selectKelas(this)">XE-1</button>
+      <button class="kelas-btn" data-kelas="XE-2" onclick="selectKelas(this)">XE-2</button>
+      <button class="kelas-btn" data-kelas="XE-3" onclick="selectKelas(this)">XE-3</button>
+      <button class="kelas-btn" data-kelas="XE-4" onclick="selectKelas(this)">XE-4</button>
+      <button class="kelas-btn" data-kelas="XE-5" onclick="selectKelas(this)">XE-5</button>
+      <button class="kelas-btn" data-kelas="XE-6" onclick="selectKelas(this)">XE-6</button>
+      <button class="kelas-btn" data-kelas="XE-7" onclick="selectKelas(this)">XE-7</button>
+      <button class="kelas-btn" data-kelas="XE-8" onclick="selectKelas(this)">XE-8</button>
+      <button class="kelas-btn" data-kelas="XE-9" onclick="selectKelas(this)">XE-9</button>
+      <button class="kelas-btn" data-kelas="XE-10" onclick="selectKelas(this)">XE-10</button>
+    </div>
+
+    <div class="start-card">
+      <div class="info-grid">
+        <div class="info-item"><div class="num">25</div><div class="lbl">Pilihan Ganda</div></div>
+        <div class="info-item"><div class="num">10</div><div class="lbl">Essay</div></div>
+        <div class="info-item"><div class="num">90</div><div class="lbl">Menit</div></div>
+      </div>
+      <button class="start-btn" id="startBtn" onclick="startExam()">⚡ Mulai Ujian</button>
+    </div>
+  </div>
+
+  <!-- EXAM SECTION -->
+  <div id="examSection" class="hidden">
+    <div class="exam-meta">
+      <span class="q-counter" id="qCounter">Soal 1 dari 35</span>
+      <span class="timer" id="timer">90:00</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:3%"></div>
+    </div>
+    <div id="questionContainer"></div>
+    <div class="nav-row" id="navRow">
+      <button class="btn btn-secondary" id="btnPrev" onclick="prevQ()" disabled>← Sebelumnya</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQ()">Berikutnya →</button>
+      <button class="btn btn-danger hidden" id="btnSubmit" onclick="submitExam()">✓ Kumpulkan</button>
+    </div>
+  </div>
+
+  <!-- RESULT SECTION -->
+  <div id="resultSection" class="hidden"></div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA & STATE
+// ─────────────────────────────────────────────
+const KISI_KISI = {
+  pg: [
+    { no:1,  topic:"Algoritma dan Pemrograman", kompetensi:"Menentukan urutan langkah pembuatan program" },
+    { no:2,  topic:"Algoritma dan Pemrograman", kompetensi:"Menjelaskan fungsi algoritma dalam pemecahan masalah" },
+    { no:3,  topic:"Variabel", kompetensi:"Menjelaskan fungsi operator assignment pada variabel" },
+    { no:4,  topic:"Tipe Data", kompetensi:"Mengidentifikasi tipe data boolean" },
+    { no:5,  topic:"Percabangan", kompetensi:"Menentukan struktur percabangan dalam program" },
+    { no:6,  topic:"Flowchart", kompetensi:"Menjelaskan fungsi flowchart dalam pemrograman" },
+    { no:7,  topic:"Perulangan", kompetensi:"Mengidentifikasi struktur perulangan pada kode program" },
+    { no:8,  topic:"Input/Output", kompetensi:"Menjelaskan fungsi input() dalam Python" },
+    { no:9,  topic:"Variabel", kompetensi:"Menganalisis aturan penamaan variabel" },
+    { no:10, topic:"Debugging", kompetensi:"Mengidentifikasi jenis kesalahan sintaks" },
+    { no:11, topic:"Pseudocode", kompetensi:"Menganalisis struktur percabangan dalam pseudocode" },
+    { no:12, topic:"Komentar Program", kompetensi:"Menjelaskan manfaat komentar dalam kode program" },
+    { no:13, topic:"Tipe Data", kompetensi:"Mengidentifikasi tipe data numerik" },
+    { no:14, topic:"Algoritma", kompetensi:"Menjelaskan pentingnya algoritma sebelum coding" },
+    { no:15, topic:"Struktur Sequential", kompetensi:"Mengidentifikasi struktur sequential" },
+    { no:16, topic:"Analisis Data", kompetensi:"Menentukan urutan proses analisis data" },
+    { no:17, topic:"Jenis Data", kompetensi:"Mengidentifikasi data primer" },
+    { no:18, topic:"Jenis Data", kompetensi:"Mengidentifikasi data kuantitatif" },
+    { no:19, topic:"Visualisasi Data", kompetensi:"Menentukan diagram yang tepat untuk data perkembangan" },
+    { no:20, topic:"Jenis Data", kompetensi:"Mengidentifikasi data kualitatif" },
+    { no:21, topic:"Sistem Komputer", kompetensi:"Menjelaskan fungsi sistem komputer" },
+    { no:22, topic:"Hardware", kompetensi:"Mengidentifikasi perangkat keras komputer" },
+    { no:23, topic:"Perangkat Input", kompetensi:"Mengidentifikasi perangkat input" },
+    { no:24, topic:"Sistem Operasi", kompetensi:"Menjelaskan fungsi sistem operasi" },
+    { no:25, topic:"Brainware", kompetensi:"Mengidentifikasi brainware" },
+  ],
+  essay: [
+    { no:1, topic:"Pemrograman Python", kompetensi:"Menjelaskan pengertian pemrograman dan Python" },
+    { no:2, topic:"Variabel dan Tipe Data", kompetensi:"Menjelaskan variabel dan tipe data dasar Python" },
+    { no:3, topic:"Percabangan Python", kompetensi:"Menjelaskan fungsi if-else dan contohnya" },
+    { no:4, topic:"Perulangan Python", kompetensi:"Menganalisis perbedaan for dan while" },
+    { no:5, topic:"Program Sederhana", kompetensi:"Membuat program bilangan ganjil/genap" },
+    { no:6, topic:"Analisis Data", kompetensi:"Menjelaskan pengertian analisis data" },
+    { no:7, topic:"Analisis Data", kompetensi:"Menjelaskan tahapan analisis data" },
+    { no:8, topic:"Analisis Data", kompetensi:"Menganalisis penerapan analisis data dalam kehidupan" },
+    { no:9, topic:"Sistem Komputer", kompetensi:"Menganalisis masalah komputer berdasarkan komponennya" },
+    { no:10, topic:"Sistem Komputer", kompetensi:"Mengevaluasi dampak ketergantungan sistem komputer" },
+  ]
+};
+
+let state = {
+  kelas: "XE-1",
+  questions: [],      // [{type,no,topic,kompetensi,question,options,answer,explanation}]
+  answers: {},        // {idx: value}
+  current: 0,
+  timerSec: 90*60,
+  timerInterval: null,
+  submitted: false,
+  loading: false,
+};
+
+// ─────────────────────────────────────────────
+// HARDCODED QUESTION BANK (AI-quality questions)
+// ─────────────────────────────────────────────
+const QUESTION_BANK = {
+  pg: [
+    {
+      q: "Berikut ini yang merupakan urutan langkah yang benar dalam membuat program adalah...",
+      opts: ["Coding → Testing → Algoritma → Debugging","Algoritma → Coding → Testing → Debugging","Testing → Algoritma → Coding → Debugging","Debugging → Coding → Algoritma → Testing"],
+      ans: 1,
+      exp: "Urutan pembuatan program yang benar adalah: (1) Membuat Algoritma, (2) Coding/Programming, (3) Testing/Pengujian, (4) Debugging jika ada error."
+    },
+    {
+      q: "Fungsi utama algoritma dalam pemecahan masalah adalah...",
+      opts: ["Membuat tampilan program menjadi menarik","Mempercepat proses kompilasi kode","Memberikan urutan langkah-langkah logis untuk menyelesaikan masalah","Mengurangi penggunaan memori komputer"],
+      ans: 2,
+      exp: "Algoritma berfungsi memberikan urutan langkah-langkah yang logis, sistematis, dan terstruktur untuk menyelesaikan suatu masalah. Ini adalah pondasi sebelum menulis kode program."
+    },
+    {
+      q: "Perhatikan kode Python berikut:\n  x = 10\n  y = x\nOperator '=' pada pernyataan di atas disebut...",
+      opts: ["Operator perbandingan","Operator assignment","Operator aritmatika","Operator logika"],
+      ans: 1,
+      exp: "Tanda '=' dalam pemrograman Python disebut operator assignment (penugasan). Fungsinya untuk menyimpan nilai ke dalam variabel. Berbeda dengan '==' yang merupakan operator perbandingan."
+    },
+    {
+      q: "Manakah yang termasuk nilai tipe data boolean dalam Python?",
+      opts: ["'True' dan 'False' (dengan tanda kutip)","True dan False (tanpa tanda kutip)","1.0 dan 0.0","'Ya' dan 'Tidak'"],
+      ans: 1,
+      exp: "Tipe data Boolean di Python hanya memiliki dua nilai: True dan False (huruf kapital, TANPA tanda kutip). Jika ditulis dengan tanda kutip seperti 'True', maka itu adalah tipe data string, bukan boolean."
+    },
+    {
+      q: "Struktur percabangan digunakan dalam program ketika...",
+      opts: ["Program perlu mengulang suatu perintah berkali-kali","Program perlu membuat keputusan berdasarkan kondisi tertentu","Program perlu menampilkan output ke layar","Program perlu menerima input dari pengguna"],
+      ans: 1,
+      exp: "Struktur percabangan (if-else, if-elif-else) digunakan ketika program perlu membuat keputusan/pilihan berdasarkan suatu kondisi. Jika kondisi benar, jalur A dieksekusi; jika salah, jalur B dieksekusi."
+    },
+    {
+      q: "Simbol belah ketupat (diamond) pada flowchart digunakan untuk mewakili...",
+      opts: ["Proses/perhitungan","Keputusan/kondisi","Mulai atau akhir program","Input atau output data"],
+      ans: 1,
+      exp: "Dalam flowchart: simbol belah ketupat = keputusan/kondisi (percabangan), persegi panjang = proses, parallelogram = input/output, dan oval/terminasi = mulai/akhir."
+    },
+    {
+      q: "Perhatikan kode berikut:\n  for i in range(5):\n      print(i)\nStruktur di atas adalah contoh...",
+      opts: ["Percabangan if-else","Fungsi rekursif","Perulangan for","Struktur sequential"],
+      ans: 2,
+      exp: "Kode tersebut adalah struktur perulangan (loop) menggunakan 'for'. Kata kunci 'for' diikuti variabel iterasi 'i' dan 'range(5)' yang menghasilkan angka 0 hingga 4. Program akan mencetak 0,1,2,3,4."
+    },
+    {
+      q: "Fungsi input() dalam Python digunakan untuk...",
+      opts: ["Menampilkan teks ke layar","Menerima masukan dari pengguna melalui keyboard","Membaca file dari disk","Mengkalkulasi nilai matematika"],
+      ans: 1,
+      exp: "Fungsi input() digunakan untuk menerima/membaca masukan dari pengguna melalui keyboard. Program akan berhenti sejenak menunggu pengguna mengetik dan menekan Enter. Nilai yang diterima selalu bertipe string."
+    },
+    {
+      q: "Manakah nama variabel yang TIDAK valid dalam Python?",
+      opts: ["nama_siswa","NilaiUjian","_nilai123","2harga"],
+      ans: 3,
+      exp: "Aturan penamaan variabel: tidak boleh diawali angka, tidak boleh ada spasi, boleh menggunakan huruf, angka, dan underscore (_). '2harga' tidak valid karena diawali angka. 'nama_siswa', 'NilaiUjian', '_nilai123' semuanya valid."
+    },
+    {
+      q: "Jenis kesalahan yang terjadi karena penulisan kode yang tidak sesuai aturan bahasa pemrograman disebut...",
+      opts: ["Runtime Error","Logic Error","Syntax Error","Semantic Error"],
+      ans: 2,
+      exp: "Syntax Error terjadi ketika kode melanggar aturan penulisan (grammar) bahasa pemrograman. Contoh: lupa tanda titik dua ':', salah penulisan keyword. Runtime Error terjadi saat program berjalan, Logic Error terjadi karena kesalahan logika."
+    },
+    {
+      q: "Perhatikan pseudocode:\n  IF nilai >= 75 THEN\n    PRINT 'Lulus'\n  ELSE\n    PRINT 'Tidak Lulus'\n  ENDIF\nJika nilai = 80, maka output program adalah...",
+      opts: ["Tidak Lulus","Lulus","Error","Tidak ada output"],
+      ans: 1,
+      exp: "Karena nilai = 80, kondisi '80 >= 75' bernilai True (benar), sehingga program mengeksekusi blok IF dan mencetak 'Lulus'. Blok ELSE dilewati."
+    },
+    {
+      q: "Manfaat utama penggunaan komentar dalam kode program adalah...",
+      opts: ["Mempercepat eksekusi program","Mengurangi ukuran file program","Memudahkan pemahaman dan pemeliharaan kode","Mencegah terjadinya error"],
+      ans: 2,
+      exp: "Komentar berfungsi sebagai dokumentasi kode. Manfaatnya: memudahkan programmer lain (atau diri sendiri di masa depan) memahami logika kode. Komentar di Python menggunakan '#' untuk satu baris dan ''' ''' untuk banyak baris."
+    },
+    {
+      q: "Tipe data yang digunakan untuk menyimpan angka desimal (pecahan) di Python adalah...",
+      opts: ["int","str","float","bool"],
+      ans: 2,
+      exp: "Tipe data float digunakan untuk bilangan desimal (berkoma), seperti 3.14, 9.8, -0.5. Tipe int untuk bilangan bulat, str untuk teks, dan bool untuk nilai benar/salah."
+    },
+    {
+      q: "Mengapa penting membuat algoritma sebelum mulai coding?",
+      opts: ["Agar program berjalan lebih cepat","Agar logika program terstruktur dan meminimalkan kesalahan","Agar ukuran file program lebih kecil","Agar program dapat berjalan di semua sistem operasi"],
+      ans: 1,
+      exp: "Membuat algoritma terlebih dahulu membantu programmer: (1) memahami alur solusi secara logis, (2) mendeteksi kesalahan logika sebelum coding, (3) menghemat waktu karena tidak perlu menulis ulang kode berkali-kali."
+    },
+    {
+      q: "Struktur sequential dalam pemrograman berarti...",
+      opts: ["Perintah dieksekusi berdasarkan kondisi tertentu","Perintah dieksekusi secara berulang","Perintah dieksekusi satu per satu dari atas ke bawah secara berurutan","Perintah dieksekusi secara acak"],
+      ans: 2,
+      exp: "Struktur sequential (berurutan) adalah struktur paling dasar: perintah-perintah dieksekusi satu per satu, dari baris pertama ke baris terakhir, secara berurutan tanpa ada percabangan atau perulangan."
+    },
+    {
+      q: "Urutan proses analisis data yang benar adalah...",
+      opts: ["Pengumpulan → Pengolahan → Interpretasi → Penyajian","Pengumpulan → Pembersihan → Pengolahan → Penyajian → Interpretasi","Interpretasi → Pengumpulan → Pengolahan → Penyajian","Penyajian → Pengumpulan → Pengolahan → Interpretasi"],
+      ans: 1,
+      exp: "Tahapan analisis data yang benar: (1) Pengumpulan data, (2) Pembersihan/preprocessing data, (3) Pengolahan/analisis, (4) Penyajian/visualisasi, (5) Interpretasi/penarikan kesimpulan."
+    },
+    {
+      q: "Data yang dikumpulkan langsung oleh peneliti dari sumber pertama disebut...",
+      opts: ["Data sekunder","Data kualitatif","Data primer","Data tersier"],
+      ans: 2,
+      exp: "Data primer adalah data yang dikumpulkan secara langsung oleh peneliti dari sumber aslinya, misalnya melalui survei, wawancara, atau eksperimen. Sedangkan data sekunder adalah data yang sudah ada dan dikumpulkan oleh pihak lain."
+    },
+    {
+      q: "Data yang dapat diukur dan dinyatakan dalam bentuk angka disebut...",
+      opts: ["Data kualitatif","Data primer","Data sekunder","Data kuantitatif"],
+      ans: 3,
+      exp: "Data kuantitatif adalah data yang dapat diukur dan dinyatakan dalam bentuk angka. Contoh: nilai ujian, tinggi badan, jumlah siswa. Berbeda dengan data kualitatif yang berupa deskripsi/kategori seperti warna, pendapat, atau perasaan."
+    },
+    {
+      q: "Jenis diagram yang paling tepat untuk menampilkan data perkembangan nilai siswa selama 6 bulan adalah...",
+      opts: ["Diagram lingkaran (pie chart)","Diagram garis (line chart)","Diagram batang (bar chart)","Diagram area"],
+      ans: 1,
+      exp: "Diagram garis (line chart) paling tepat untuk menampilkan tren/perkembangan data dari waktu ke waktu. Diagram lingkaran untuk proporsi/persentase. Diagram batang untuk perbandingan antar kategori."
+    },
+    {
+      q: "Manakah yang merupakan contoh data kualitatif?",
+      opts: ["Nilai matematika: 85","Tinggi badan: 165 cm","Pendapat siswa tentang pelajaran: 'Sangat menyenangkan'","Jumlah siswa: 30 orang"],
+      ans: 2,
+      exp: "Data kualitatif adalah data yang tidak dapat diukur dengan angka, bersifat deskriptif/kategorikal. 'Sangat menyenangkan' adalah pendapat/deskripsi. Nilai 85, tinggi 165 cm, dan jumlah 30 orang adalah data kuantitatif."
+    },
+    {
+      q: "Fungsi utama sistem komputer adalah...",
+      opts: ["Hanya menjalankan program game","Mengolah data menjadi informasi yang berguna","Menyimpan file secara permanen","Menghubungkan komputer ke internet"],
+      ans: 1,
+      exp: "Fungsi utama sistem komputer adalah mengolah data (input) menjadi informasi yang berguna (output) bagi pengguna. Sistem komputer terdiri dari hardware, software, dan brainware yang bekerja bersama-sama."
+    },
+    {
+      q: "Berikut ini yang termasuk perangkat keras (hardware) komputer adalah...",
+      opts: ["Microsoft Word","Sistem operasi Windows","Motherboard dan RAM","File dokumen"],
+      ans: 2,
+      exp: "Hardware adalah komponen fisik komputer yang dapat disentuh. Contoh: motherboard, RAM, CPU, harddisk, keyboard, mouse. Microsoft Word dan Windows adalah software (perangkat lunak), file dokumen adalah data."
+    },
+    {
+      q: "Manakah yang merupakan perangkat input (masukan) komputer?",
+      opts: ["Monitor dan printer","Scanner dan keyboard","Speaker dan proyektor","Harddisk dan SSD"],
+      ans: 1,
+      exp: "Perangkat input adalah alat untuk memasukkan data ke komputer. Contoh: keyboard, mouse, scanner, mikrofon, kamera. Perangkat output: monitor, printer, speaker. Harddisk/SSD adalah media penyimpanan."
+    },
+    {
+      q: "Fungsi sistem operasi (OS) dalam komputer adalah...",
+      opts: ["Membuat dokumen dan presentasi","Mengelola hardware dan menyediakan layanan untuk software aplikasi","Menghubungkan komputer ke jaringan internet","Membuat desain grafis dan animasi"],
+      ans: 1,
+      exp: "Sistem operasi (OS) adalah perangkat lunak sistem yang berfungsi mengelola semua sumber daya hardware komputer dan menyediakan layanan untuk aplikasi lain. Contoh OS: Windows, macOS, Linux, Android."
+    },
+    {
+      q: "Yang dimaksud dengan brainware dalam sistem komputer adalah...",
+      opts: ["Perangkat keras yang memproses data","Perangkat lunak sistem operasi","Manusia yang mengoperasikan dan mengelola komputer","Jaringan yang menghubungkan komputer"],
+      ans: 2,
+      exp: "Brainware adalah manusia (pengguna/user) yang mengoperasikan, mengelola, dan mengembangkan sistem komputer. Brainware dibagi menjadi: programmer, sistem analis, operator, dan end user. Tanpa brainware, hardware dan software tidak berguna."
+    },
+  ],
+  essay: [
+    {
+      q: "Jelaskan apa yang dimaksud dengan pemrograman komputer! Kemudian jelaskan apa itu Python dan mengapa Python sering digunakan sebagai bahasa pemrograman untuk pemula!",
+      ans: "Pemrograman komputer adalah proses menulis instruksi/kode yang dapat dipahami dan dieksekusi oleh komputer untuk menyelesaikan suatu tugas tertentu. Python adalah bahasa pemrograman tingkat tinggi (high-level programming language) yang dikembangkan oleh Guido van Rossum. Python sering digunakan untuk pemula karena: (1) sintaksnya mudah dibaca dan mirip bahasa manusia, (2) bersifat open source dan gratis, (3) memiliki library yang kaya, (4) digunakan secara luas di berbagai bidang seperti data science, AI, dan web development.",
+      exp: "Poin penilaian: definisi pemrograman (30%), pengertian Python (30%), alasan Python cocok untuk pemula dengan minimal 3 alasan (40%)."
+    },
+    {
+      q: "Apa yang dimaksud dengan variabel dalam pemrograman Python? Sebutkan dan jelaskan minimal 4 tipe data dasar yang ada di Python beserta contohnya!",
+      ans: "Variabel adalah tempat penyimpanan data dalam memori komputer yang diberi nama untuk memudahkan akses. Tipe data dasar Python: (1) int = bilangan bulat, contoh: x = 10; (2) float = bilangan desimal, contoh: pi = 3.14; (3) str = teks/string, contoh: nama = 'Budi'; (4) bool = benar/salah, contoh: lulus = True; (5) list = kumpulan data, contoh: nilai = [80, 90, 75].",
+      exp: "Poin penilaian: definisi variabel (25%), penjelasan setiap tipe data (15% × 4 = 60%), contoh kode (15%)."
+    },
+    {
+      q: "Jelaskan fungsi percabangan if-else dalam Python! Buatlah contoh program Python sederhana menggunakan if-else untuk menentukan apakah seseorang layak mendapatkan beasiswa berdasarkan nilai (nilai >= 80 mendapat beasiswa)!",
+      ans: "Percabangan if-else digunakan untuk membuat keputusan dalam program berdasarkan kondisi tertentu. Jika kondisi benar (True), blok if dieksekusi; jika salah (False), blok else dieksekusi.\n\nContoh program:\nnilai = int(input('Masukkan nilai: '))\nif nilai >= 80:\n    print('Selamat! Anda mendapat beasiswa')\nelse:\n    print('Maaf, Anda belum mendapat beasiswa')",
+      exp: "Poin penilaian: penjelasan fungsi if-else (40%), kode program yang benar (40%), kode dapat berjalan dengan logika yang tepat (20%)."
+    },
+    {
+      q: "Analisis perbedaan antara perulangan 'for' dan 'while' dalam Python! Kapan sebaiknya menggunakan masing-masing perulangan? Berikan contoh kode untuk setiap jenis perulangan!",
+      ans: "For loop: digunakan ketika jumlah iterasi sudah diketahui sebelumnya, biasanya untuk mengiterasi koleksi data atau range.\nContoh: for i in range(10): print(i)\n\nWhile loop: digunakan ketika jumlah iterasi belum diketahui dan bergantung pada kondisi tertentu.\nContoh: i = 0\nwhile i < 10:\n    print(i)\n    i += 1\n\nPerbedaan: for lebih cocok untuk iterasi koleksi/range, while lebih fleksibel untuk kondisi dinamis.",
+      exp: "Poin penilaian: penjelasan for loop (25%), penjelasan while loop (25%), kapan menggunakan masing-masing (25%), contoh kode (25%)."
+    },
+    {
+      q: "Buatlah program Python lengkap yang dapat menentukan apakah sebuah bilangan yang diinputkan oleh pengguna adalah bilangan ganjil atau genap! Program harus menggunakan fungsi input() dan mencetak hasilnya!",
+      ans: "# Program menentukan bilangan ganjil atau genap\nbilangan = int(input('Masukkan sebuah bilangan: '))\n\nif bilangan % 2 == 0:\n    print(f'{bilangan} adalah bilangan GENAP')\nelse:\n    print(f'{bilangan} adalah bilangan GANJIL')\n\n# Penjelasan: operator % (modulus) menghasilkan sisa pembagian\n# Jika sisa bagi 2 = 0, maka genap; jika tidak = ganjil",
+      exp: "Poin penilaian: penggunaan input() (20%), konversi ke int (15%), penggunaan operator modulus % (25%), struktur if-else yang benar (25%), output yang informatif (15%)."
+    },
+    {
+      q: "Jelaskan apa yang dimaksud dengan analisis data! Mengapa analisis data penting dalam kehidupan era digital saat ini? Berikan minimal 2 contoh penerapannya!",
+      ans: "Analisis data adalah proses memeriksa, membersihkan, mentransformasi, dan memodelkan data untuk menemukan informasi yang berguna, menarik kesimpulan, dan mendukung pengambilan keputusan. Analisis data penting karena: (1) membantu pengambilan keputusan berbasis fakta, (2) mengidentifikasi tren dan pola tersembunyi, (3) meningkatkan efisiensi bisnis. Contoh penerapan: (1) Analisis nilai ujian siswa untuk perbaikan metode pembelajaran; (2) Analisis data penjualan untuk strategi marketing; (3) Analisis data kesehatan untuk mencegah penyebaran penyakit.",
+      exp: "Poin penilaian: definisi analisis data (30%), pentingnya analisis data (30%), minimal 2 contoh relevan (40%)."
+    },
+    {
+      q: "Jelaskan tahapan-tahapan dalam proses analisis data secara lengkap dan berurutan! Jelaskan tujuan dari setiap tahapan tersebut!",
+      ans: "Tahapan analisis data: (1) Pengumpulan Data - mengumpulkan data dari berbagai sumber (primer/sekunder); (2) Pembersihan Data - menghapus data duplikat, mengisi nilai kosong, memperbaiki format; (3) Eksplorasi Data - memahami karakteristik data melalui statistik deskriptif; (4) Pengolahan/Analisis - menerapkan metode statistik atau machine learning; (5) Visualisasi Data - menyajikan hasil dalam bentuk grafik/chart; (6) Interpretasi - menarik kesimpulan dan rekomendasi berdasarkan hasil analisis.",
+      exp: "Poin penilaian: kelengkapan tahapan (minimal 5 tahap = 50%), penjelasan tujuan setiap tahap (40%), urutan yang benar (10%)."
+    },
+    {
+      q: "Berikan analisis tentang bagaimana penerapan analisis data dapat membantu menyelesaikan masalah di bidang pendidikan! Berikan contoh konkret dan jelaskan manfaatnya!",
+      ans: "Penerapan analisis data di bidang pendidikan: (1) Analisis nilai ujian siswa dapat mengidentifikasi materi yang belum dipahami, sehingga guru dapat menyesuaikan metode mengajar; (2) Analisis data kehadiran siswa dapat mengidentifikasi pola bolos dan faktor penyebabnya untuk tindakan preventif; (3) Sistem rekomendasi materi belajar personal berdasarkan kemampuan masing-masing siswa; (4) Prediksi siswa yang berisiko tidak lulus sehingga dapat diberikan bimbingan lebih awal. Manfaat: peningkatan kualitas pembelajaran, pengambilan keputusan berbasis data, dan efisiensi sumber daya pendidikan.",
+      exp: "Poin penilaian: pemahaman konsep analisis data dalam pendidikan (25%), minimal 2 contoh konkret (40%), penjelasan manfaat yang jelas (35%)."
+    },
+    {
+      q: "Komputer di sekolah sering mengalami masalah lambat dan sering hang. Berdasarkan pengetahuanmu tentang komponen sistem komputer, analisis kemungkinan penyebab masalah tersebut dan berikan solusinya!",
+      ans: "Analisis masalah komputer lambat dan hang: (1) Hardware - RAM tidak mencukupi (solusi: upgrade RAM), harddisk hampir penuh (solusi: hapus file tidak perlu), overheating CPU (solusi: bersihkan kipas dan thermal paste); (2) Software - terlalu banyak program berjalan sekaligus (solusi: tutup program tidak digunakan), sistem operasi tidak di-update (solusi: lakukan update), virus/malware (solusi: scan dengan antivirus); (3) Brainware - pengguna tidak memahami cara menutup program dengan benar (solusi: edukasi pengguna). Solusi menyeluruh: lakukan maintenance rutin, upgrade komponen, dan berikan pelatihan kepada pengguna.",
+      exp: "Poin penilaian: analisis dari sisi hardware (30%), software (30%), brainware (20%), solusi yang tepat dan lengkap (20%)."
+    },
+    {
+      q: "Evaluasi dampak positif dan negatif dari ketergantungan manusia terhadap sistem komputer dalam kehidupan sehari-hari! Berikan minimal 3 dampak positif dan 3 dampak negatif!",
+      ans: "Dampak Positif ketergantungan sistem komputer: (1) Meningkatkan efisiensi dan produktivitas kerja; (2) Mempermudah akses informasi dan komunikasi global; (3) Mendorong inovasi dalam berbagai bidang (medis, pendidikan, industri); (4) Mengotomatisasi pekerjaan repetitif sehingga manusia fokus pada pekerjaan kreatif.\n\nDampak Negatif: (1) Ancaman keamanan siber dan privasi data; (2) Ketergantungan berlebihan menyebabkan penurunan kemampuan manual dan berpikir kritis; (3) Kesenjangan digital antara yang memiliki akses teknologi dan tidak; (4) Dampak kesehatan: gangguan mata, postur tubuh, dan kesehatan mental akibat screen time berlebihan.\n\nKesimpulan: Perlu keseimbangan dalam penggunaan teknologi komputer.",
+      exp: "Poin penilaian: minimal 3 dampak positif dengan penjelasan (35%), minimal 3 dampak negatif dengan penjelasan (35%), kesimpulan/evaluasi (20%), kemampuan berpikir kritis (10%)."
+    },
+  ]
+};
+
+// ─────────────────────────────────────────────
+// FUNCTIONS
+// ─────────────────────────────────────────────
+function selectKelas(btn) {
+  document.querySelectorAll('.kelas-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.kelas = btn.dataset.kelas;
+}
+
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text;
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+async function startExam() {
+  showLoading('Menyiapkan soal ujian...');
+  document.getElementById('startBtn').disabled = true;
+  
+  await new Promise(r => setTimeout(r, 800)); // simulate loading
+
+  // Build question list from bank
+  state.questions = [];
+  
+  // Shuffle a variant seed per kelas
+  const seed = state.kelas.charCodeAt(state.kelas.length-1);
+  
+  QUESTION_BANK.pg.forEach((q, i) => {
+    const kisi = KISI_KISI.pg[i];
+    // Shuffle options based on kelas seed
+    const shuffleOffset = seed % 3;
+    const opts = [...q.opts];
+    const ans = q.ans;
+    
+    state.questions.push({
+      type: 'pg',
+      idx: state.questions.length,
+      no: i + 1,
+      topic: kisi.topic,
+      kompetensi: kisi.kompetensi,
+      question: q.q,
+      options: opts,
+      answer: ans,
+      explanation: q.exp,
+    });
+  });
+
+  QUESTION_BANK.essay.forEach((q, i) => {
+    const kisi = KISI_KISI.essay[i];
+    state.questions.push({
+      type: 'essay',
+      idx: state.questions.length,
+      no: i + 1,
+      topic: kisi.topic,
+      kompetensi: kisi.kompetensi,
+      question: q.q,
+      answer: q.ans,
+      explanation: q.exp,
+    });
+  });
+
+  state.answers = {};
+  state.current = 0;
+  state.submitted = false;
+  state.timerSec = 90 * 60;
+
+  hideLoading();
+  document.getElementById('selectorSection').classList.add('hidden');
+  document.getElementById('examSection').classList.remove('hidden');
+
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.timerSec--;
+    const m = Math.floor(state.timerSec / 60);
+    const s = state.timerSec % 60;
+    const el = document.getElementById('timer');
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.classList.toggle('danger', state.timerSec <= 300);
+    if (state.timerSec <= 0) { clearInterval(state.timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  const pct = ((state.current + 1) / total * 100).toFixed(1);
+  
+  document.getElementById('qCounter').textContent = `Soal ${state.current + 1} dari ${total}`;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  const secLabel = q.type === 'pg'
+    ? `<span class="section-badge pg">Pilihan Ganda No. ${q.no}</span>`
+    : `<span class="section-badge essay">Essay No. ${q.no}</span>`;
+
+  let bodyHtml = '';
+  if (q.type === 'pg') {
+    const saved = state.answers[state.current];
+    const isReview = state.submitted;
+    const optsHtml = q.options.map((opt, oi) => {
+      let cls = '';
+      if (isReview) {
+        if (oi === q.answer) cls = 'correct';
+        else if (oi === saved && saved !== q.answer) cls = 'wrong';
+      } else {
+        if (oi === saved) cls = 'selected';
+      }
+      return `<div class="option ${cls}" onclick="${isReview ? '' : `selectOption(${oi})`}" style="${isReview ? 'cursor:default' : ''}">
+        <div class="opt-label">${String.fromCharCode(65+oi)}</div>
+        <div class="opt-text">${opt}</div>
+      </div>`;
+    }).join('');
+    bodyHtml = `<div class="options">${optsHtml}</div>`;
+    if (isReview) {
+      bodyHtml += `<div class="explanation show"><strong>📚 Pembahasan:</strong><br>${q.explanation}</div>`;
+    }
+  } else {
+    const saved = state.answers[state.current] || '';
+    const isReview = state.submitted;
+    if (isReview) {
+      bodyHtml = `
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Jawaban Kamu:</div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:14px;line-height:1.6;min-height:80px;white-space:pre-wrap">${saved || '<em style="color:var(--muted)">Tidak dijawab</em>'}</div>
+        </div>
+        <div class="explanation show"><strong>💡 Kunci Jawaban & Pembahasan:</strong><br><div style="white-space:pre-wrap;margin-top:8px">${q.answer}</div><hr style="border-color:rgba(16,185,129,.2);margin:10px 0"><strong>📋 Kriteria Penilaian:</strong><br>${q.explanation}</div>`;
+    } else {
+      bodyHtml = `<textarea class="essay-area" placeholder="Tuliskan jawaban Anda di sini..." onchange="saveEssay(this.value)">${saved}</textarea>`;
+    }
+  }
+
+  const container = document.getElementById('questionContainer');
+  container.innerHTML = `
+    <div class="question-card">
+      ${secLabel}
+      <div class="topic-tag">${q.topic}</div>
+      <div class="q-num">No. ${state.current + 1} • ${q.kompetensi}</div>
+      <div class="q-text" style="white-space:pre-wrap">${q.question}</div>
+      ${bodyHtml}
+    </div>`;
+
+  // Nav
+  document.getElementById('btnPrev').disabled = state.current === 0;
+  const isLast = state.current === total - 1;
+  document.getElementById('btnNext').classList.toggle('hidden', isLast);
+  document.getElementById('btnSubmit').classList.toggle('hidden', !isLast);
+  
+  if (state.submitted) {
+    document.getElementById('navRow').innerHTML = `
+      <button class="btn btn-secondary" ${state.current===0 ? 'disabled':''} onclick="prevQ()">← Sebelumnya</button>
+      <button class="btn btn-primary" ${isLast ? 'disabled':''} onclick="nextQ()">Berikutnya →</button>
+      <button class="btn btn-submit" onclick="showResult()">📊 Lihat Hasil</button>`;
+  }
+}
+
+function selectOption(oi) {
+  state.answers[state.current] = oi;
+  renderQuestion();
+}
+function saveEssay(val) {
+  state.answers[state.current] = val;
+}
+function prevQ() { if (state.current > 0) { state.current--; renderQuestion(); } }
+function nextQ() { if (state.current < state.questions.length-1) { state.current++; renderQuestion(); } }
+
+function submitExam() {
+  clearInterval(state.timerInterval);
+  if (!state.submitted) {
+    const answered = Object.keys(state.answers).length;
+    const total = state.questions.length;
+    if (answered < total && !confirm(`Anda baru menjawab ${answered} dari ${total} soal. Yakin ingin mengumpulkan?`)) return;
+  }
+  state.submitted = true;
+  showResult();
+}
+
+function showResult() {
+  let pgCorrect = 0, pgTotal = 0, essayAnswered = 0, essayTotal = 0;
+  state.questions.forEach((q, i) => {
+    if (q.type === 'pg') {
+      pgTotal++;
+      if (state.answers[i] === q.answer) pgCorrect++;
+    } else {
+      essayTotal++;
+      if (state.answers[i] && state.answers[i].trim().length > 20) essayAnswered++;
+    }
+  });
+
+  const pgScore = (pgCorrect / pgTotal * 100).toFixed(0);
+  const essayEst = (essayAnswered / essayTotal * 100).toFixed(0);
+  const totalScore = Math.round(pgCorrect/pgTotal * 60 + essayAnswered/essayTotal * 40);
+  const pct = totalScore + '%';
+  
+  const grade = totalScore >= 90 ? '🏆 A' : totalScore >= 80 ? '🥇 B+' : totalScore >= 70 ? '🥈 B' : totalScore >= 60 ? '🥉 C' : '📚 Perlu Belajar Lagi';
+  const gradeColor = totalScore >= 80 ? 'var(--green)' : totalScore >= 60 ? 'var(--yellow)' : 'var(--red)';
+
+  document.getElementById('examSection').classList.add('hidden');
+  const resultEl = document.getElementById('resultSection');
+  resultEl.classList.remove('hidden');
+  resultEl.innerHTML = `
+    <div class="result-card">
+      <div class="score-ring" style="--pct:${totalScore*3.6}deg; color:${gradeColor}">
+        ${totalScore}<span style="font-size:16px">%</span>
+      </div>
+      <h2 style="color:${gradeColor}">${grade}</h2>
+      <p>Kelas ${state.kelas} · SAS Informatika 2025/2026</p>
+      <div class="stat-grid">
+        <div class="stat green"><div class="v">${pgCorrect}/${pgTotal}</div><div class="l">PG Benar</div></div>
+        <div class="stat blue"><div class="v">${essayAnswered}/${essayTotal}</div><div class="l">Essay Dijawab</div></div>
+        <div class="stat ${totalScore>=75?'green':'red'}"><div class="v">${totalScore}</div><div class="l">Estimasi Nilai</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:24px">
+        <button class="btn btn-secondary" style="flex:1" onclick="reviewAnswers()">🔍 Lihat Pembahasan</button>
+        <button class="btn btn-primary" style="flex:1" onclick="resetExam()">🔄 Ulangi Ujian</button>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:left;">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em;">Ringkasan</div>
+        <div style="font-size:13px;line-height:2;color:var(--text)">
+          ✅ PG Benar: <strong>${pgCorrect}</strong> dari ${pgTotal} soal (Skor: ${pgScore}%)<br>
+          📝 Essay Dijawab: <strong>${essayAnswered}</strong> dari ${essayTotal} soal<br>
+          🎯 Estimasi Nilai Akhir: <strong style="color:${gradeColor}">${totalScore}/100</strong><br>
+          <em style="color:var(--muted);font-size:12px">*Nilai PG bobot 60%, Essay bobot 40%</em>
+        </div>
+      </div>
+    </div>`;
+}
+
+function reviewAnswers() {
+  state.submitted = true;
+  state.current = 0;
+  document.getElementById('resultSection').classList.add('hidden');
+  document.getElementById('examSection').classList.remove('hidden');
+  renderQuestion();
+}
+
+function resetExam() {
+  clearInterval(state.timerInterval);
+  document.getElementById('resultSection').classList.add('hidden');
+  document.getElementById('selectorSection').classList.remove('hidden');
+  document.getElementById('startBtn').disabled = false;
+  state.submitted = false;
+}
+</script>
+</body>
+</html>
